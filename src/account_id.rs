@@ -32,17 +32,12 @@ pub struct AccountId(pub(crate) Box<str>);
 #[cfg(target_arch = "wasm32")]
 impl PartialEq for AccountId {
     fn eq(&self, other: &Self) -> bool {
-        unsafe {
-            std::mem::transmute::<_, u64>(self.as_bytes())
-            == std::mem::transmute::<_, u64>(other.as_bytes())
-        }
+        self.as_bytes().as_ptr() == other.as_bytes().as_ptr()
     }
 }
 
 #[cfg(target_arch = "wasm32")]
-impl Eq for AccountId {
-
-}
+impl Eq for AccountId {}
 
 #[cfg(target_arch = "wasm32")]
 impl Clone for AccountId {
@@ -152,6 +147,7 @@ impl AsRef<str> for AccountId {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl AsRef<AccountIdRef> for AccountId {
     fn as_ref(&self) -> &AccountIdRef {
         self
